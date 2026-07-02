@@ -9,12 +9,13 @@ El sistema está segregado por módulos especializados según la acción requeri
 * **`utils/connection_bd.py` (Núcleo):** Centraliza la lógica de conexión y cadenas ODBC. Aplica reglas de negocio estrictas inyectando la base de datos correspondiente si la sucursal lo requiere (`CENTRAL` o `IMPORTADORA`).
 * **`general_query.py`:** Ejecuta consultas `SELECT` en paralelo y consolida los resultados directamente en una tabla dinámica y limpia en la terminal.
 * **`query_excel.py`:** Ejecuta consultas de extracción de datos en paralelo y genera un archivo Excel estructurado en dos pestañas (`Datos` para la data pura y `Resumen_Sedes` para auditoría de conectividad).
+* **`update_query.py`:** Ejecuta transacciones de actualización (`UPDATE`) masivas en paralelo. Cuenta con un motor de análisis dinámico que toma una captura pre y post-cambio (únicamente de las columnas afectadas) salvaguardando la integridad de los datos.
 
 ---
 ## 🚀 Características Clave
 
 * **Consultas Concurrentes:** Implementa `ThreadPoolExecutor` para procesar múltiples servidores a la vez, evitando el cuello de botella secuencial.
-* **Agnóstico al Query:** La visualización en consola y la exportación a Excel se adaptan automáticamente a las columnas devueltas por cualquier consulta SQL de manera dinámica.
+* **Agnóstico al Query:** La visualización en consola, la exportación a Excel y los reportes de auditoría de modificaciones se adaptan automáticamente a las columnas y tablas devueltas por cualquier consulta SQL de manera dinámica.
 * **Manejo de Errores Silencioso pero Informativo:** Muestra fallos de red o credenciales en la consola sin detener la ejecución de las demás sedes.
 * **Arquitectura DRY (Don't Repeat Yourself):** Las credenciales y drivers se administran en un solo lugar, permitiendo que los scripts de acción se enfoquen solo en la transacción.
 
@@ -38,4 +39,4 @@ sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17
 
 Para que el proyecto funcione, requiere que las conexiones estén declaradas en la raíz dentro de una variable estructurada como un arreglo JSON aplanado en una sola línea y envuelto en comillas simples ('). Esto evita que caracteres especiales en las contraseñas rompan la terminal:
 
-* **SERVER_LIST_JSON**=`'[{"TIENDA":"EJEMPLO1", "SERVER":"10.0.0.1", "user":"sa", "password":"password", "DRIVER":"ODBC Driver 17 for SQL Server"}]'`
+* **SERVER_LIST_JSON**=`'[{"TIENDA":"EJEMPLO1", "SERVER":"10.0.0.1", "user":"sa", "password":"xxx", "DRIVER":"ODBC Driver 17 for SQL Server"}]',"TIENDA":"EJEMPLO2", "SERVER":"10.0.0.2", "user":"master", "password":"xxx", "DRIVER":"ODBC Driver 17 for SQL Server"}`
