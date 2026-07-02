@@ -1,0 +1,14 @@
+# Entorno virtual local (Pesado)
+.venv/
+venv/
+ENV/
+
+# Variables de entorno y credenciales (Seguridad)
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Estilo personal 
+.vscode/
