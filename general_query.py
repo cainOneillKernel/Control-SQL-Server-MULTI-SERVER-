@@ -1,15 +1,14 @@
 import os
 import json
-import urllib.parse
+from utils.connection_bd import obtener_engine_sede
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import pandas as pd
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from dotenv import load_dotenv  
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
-from rich.live import Live
 
 load_dotenv()
 
@@ -30,50 +29,29 @@ WHERE
 """
 
 def consultar_sede(config):
-    nombre = config['TIENDA'].upper().strip() 
-    
-    if nombre == "CENTRAL":
-        db_param = "DATABASE=VAD10;"
-    elif nombre == "IMPORTADORA":
-        db_param = "DATABASE=VAD10_IMP;"
-    else:
-        db_param = "" 
-
-    conn_str = (
-        f"DRIVER={config['DRIVER']};"
-        f"SERVER={config['SERVER']};"
-        f"{db_param}"  
-        f"UID={config['user']};"
-        f"PWD={config['password']};"
-        "TrustServerCertificate=yes;"
-        "ConnectTimeout=4;"
-    )
+    nombre_original = config['TIENDA']
 
     try:
-        quoted_conn_str = urllib.parse.quote_plus(conn_str)
-        engine = create_engine(
-            f"mssql+pyodbc:///?odbc_connect={quoted_conn_str}",
-            pool_reset_on_return=None
-        )
+        engine = obtener_engine_sede(config)
 
         with engine.connect() as connection:
             result = connection.execute(text(SQL_QUERY))
             df = pd.DataFrame(result.fetchall(), columns=result.keys())
             
             if not df.empty:
-                df.insert(0, 'TIENDA', config['TIENDA']) 
+                df.insert(0, 'TIENDA', nombre_original) 
                 with print_lock:
-                    console.print(f"[green]✔[/green] {config['TIENDA']:<15}: [bold cyan]{len(df)} registros encontrados.[/bold cyan]")
+                    console.print(f"[green]✔[/green] {nombre_original:<15}: [bold cyan]{len(df)} registros encontrados.[/bold cyan]")
                 return df
             else:
                 with print_lock:
-                    console.print(f"[yellow]⚠[/yellow] {config['TIENDA']:<15}: [yellow]Sin registros coincidentes.[/yellow]")
+                    console.print(f"[yellow]⚠[/yellow] {nombre_original:<15}: [yellow]Sin registros coincidentes.[/yellow]")
                 return None
                 
     except Exception as e:
         error_msg = str(e).split(']')[-1].strip() if ']' in str(e) else str(e)[:60]
         with print_lock:
-            console.print(f"[red]✘[/red] {config['TIENDA']:<15}: [bold red]Fallo de Conexión[/bold red] [dim]({error_msg})[/dim]")
+            console.print(f"[red]✘[/red] {nombre_original:<15}: [bold red]Fallo de Conexión[/bold red] [dim]({error_msg})[/dim]")
         return None
 
 def main():
@@ -104,10 +82,8 @@ def main():
     all_data = [r for r in resultados if r is not None]
 
     if all_data:
-        # Concatenar todos los DataFrames recolectados
         final_df = pd.concat(all_data, ignore_index=True)
         
-        # Creación visual de la tabla adaptada a fondos oscuros
         tabla_visual = Table(
             title="\n[bold reverse white] DATA CONSOLIDADA [/bold reverse white]", 
             show_header=True, 
@@ -117,14 +93,12 @@ def main():
             box=rich.table.box.ROUNDED
         )
 
-        # 1. AGREGAR COLUMNAS DINÁMICAMENTE
         for col in final_df.columns:
             if col == 'TIENDA':
                 tabla_visual.add_column(col, style="bold magenta", justify="left")
             else:
                 tabla_visual.add_column(col, justify="left")
 
-        # 2. AGREGAR FILAS DINÁMICAMENTE
         for fila in final_df.astype(str).values:
             tabla_visual.add_row(*fila)
 
