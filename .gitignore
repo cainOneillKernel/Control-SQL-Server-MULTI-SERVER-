@@ -12,3 +12,6 @@ __pycache__/
 
 # Estilo personal 
 .vscode/
+
+# Logs y backups de transacciones masivas
+updates/
