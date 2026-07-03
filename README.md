@@ -39,4 +39,4 @@ sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17
 
 Para que el proyecto funcione, requiere que las conexiones estén declaradas en la raíz dentro de una variable estructurada como un arreglo JSON aplanado en una sola línea y envuelto en comillas simples ('). Esto evita que caracteres especiales en las contraseñas rompan la terminal:
 
-* **SERVER_LIST_JSON**=`'[{"TIENDA":"EJEMPLO1", "SERVER":"10.0.0.1", "user":"sa", "password":"xxx", "DRIVER":"ODBC Driver 17 for SQL Server"}]',"TIENDA":"EJEMPLO2", "SERVER":"10.0.0.2", "user":"master", "password":"xxx", "DRIVER":"ODBC Driver 17 for SQL Server"}`
+* **SERVER_LIST_JSON**=`'[{"NOMBRE_SERVER1":"EJEMPLO1", "SERVER":"10.0.0.1", "user":"sa", "password":"xxx", "DRIVER":"ODBC Driver 17 for SQL Server"}]',"NOMBRE_SERVER2":"EJEMPLO2", "SERVER":"10.0.0.2", "user":"master", "password":"xxx", "DRIVER":"ODBC Driver 17 for SQL Server"}`
